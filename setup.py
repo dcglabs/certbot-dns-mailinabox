@@ -2,9 +2,9 @@ from setuptools import setup
 
 setup(
     name="certbot-dns-mailinabox",
-    version="0.1.0",
+    version="0.1.1",
     description="Mail-in-a-Box's DNS authenticator.",
-    package="certbot_dns_mailinabox.py",
+    py_modules=["certbot_dns_mailinabox"],
     install_requires=[
         "certbot",
         "pyotp",

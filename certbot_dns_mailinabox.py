@@ -15,6 +15,7 @@ from typing import Any
 from typing import Iterable
 from typing import List
 from typing import Type
+from typing import Optional
 
 from time import sleep
 
@@ -45,7 +46,6 @@ class Authenticator(dns_common.DNSAuthenticator):
                 "host": "Mail-in-a-Box hostname",
                 "username": "User e-mail address",
                 "password": "User password",
-                "totp_secret": "Temporary one-time password secret for 2FA"
             }
         )
 
@@ -88,8 +88,11 @@ class Authenticator(dns_common.DNSAuthenticator):
 
         tries = 3
         while True:
-            r = delete(f"https://{host}/admin/dns/custom/{validation_name}/txt", 
-                    auth=(username, password), data=validation, headers={"X-Auth-Token": TOTP(totp_secret).now()})
+            headers = {}
+            if totp_secret:
+                headers["X-Auth-Token"] = TOTP(totp_secret).now()
+            r = delete(f"https://{host}/admin/dns/custom/{validation_name}/txt",
+                    auth=(username, password), data=validation, headers=headers)
         
             s = r.status_code
             if s == codes.ok:
