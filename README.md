@@ -7,13 +7,22 @@ invocation could be this:
 ```shell
 certbot certonly -a dns-mailinabox \
 	--dns-mailinabox-credentials credentials.ini \
-	--dns-mailinabox-propagation-time 10 \
-	--dns-mailinabox-host node.mxchgsvc.net \
+	--dns-mailinabox-propagation-seconds 10 \
 	-d example.com
 ```
 
-So far only administrator accounts with 2FA enabled work. The host needs to be
-specified and has to be the one with the web administration interface.
+Use the Mail-in-a-Box administrator account and hostname for its web administration
+interface in the credentials file. The server still enforces its configured authentication.
+For accounts using TOTP, provide the real Base32 TOTP secret. For accounts without
+TOTP, leave `dns_mailinabox_totp_secret` blank or omit it; never use a dummy secret.
+Protect the credentials file with mode `0600` and keep it out of source control.
+
+### Version 0.1.1
+
+TOTP is optional for both DNS challenge creation and cleanup. This makes non-TOTP
+accounts compatible with newer PyOTP releases without weakening OTP validation.
+Existing non-TOTP configurations must remove any dummy value, rather than substitute
+another placeholder. Existing TOTP-enabled configurations continue to send a code.
 
 ### Docker
 
